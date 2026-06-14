@@ -1,0 +1,32 @@
+@startuml RoomBookingStateChart
+title Sơ đồ trạng thái Đặt phòng (Room Booking State Chart)
+left to right direction
+skinparam StateAttributeFontColor blue
+skinparam state {
+    BackgroundColor LightYellow
+    BorderColor DarkGoldenRod
+    ArrowColor SaddleBrown
+}
+
+state "Chờ thanh toán cọc\n(PendingPayment)" as PendingPayment
+state "Đã xác nhận đặt phòng\n(Confirmed)" as Confirmed
+state "Đang lưu trú\n(CheckedIn)" as CheckedIn
+state "Đã hoàn thành thủ tục\n(CheckedOut)" as CheckedOut
+state "Đã hủy - Hoàn cọc\n(Cancelled_WithRefund)" as Cancelled_WithRefund
+state "Đã hủy - Mất cọc\n(Cancelled_NoRefund)" as Cancelled_NoRefund
+
+[*] --> PendingPayment : Khách gửi yêu cầu đặt phòng (UC07)
+PendingPayment --> Confirmed : Thanh toán cọc thành công (UC07)
+PendingPayment --> Cancelled_WithRefund : Quá hạn thanh toán cọc (Timeout)
+
+Confirmed --> Cancelled_WithRefund : Khách hủy phòng > 48h trước check-in\n[Hoàn cọc 100%]
+Confirmed --> Cancelled_NoRefund : Khách hủy phòng <= 48h trước check-in\n[Không hoàn cọc]
+
+Confirmed --> CheckedIn : Làm thủ tục Check-in (UC09)\n[Đã thu thập thông tin cư trú (Luật Cư trú 2020)]
+
+CheckedIn --> CheckedOut : Làm thủ tục Check-out (UC09)\n[Guard: Hóa đơn tổng hợp đã thanh toán (UC21)]
+
+CheckedOut --> [*] : Yêu cầu xóa dữ liệu cá nhân (UC05)\n[Anonymized per Decree 356/2025]
+Cancelled_WithRefund --> [*]
+Cancelled_NoRefund --> [*]
+@enduml

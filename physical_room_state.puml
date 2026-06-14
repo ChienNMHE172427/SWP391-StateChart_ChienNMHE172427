@@ -1,0 +1,28 @@
+@startuml PhysicalRoomStateChart
+title Sơ đồ trạng thái Phòng vật lý (Physical Room Status State Chart)
+skinparam state {
+    BackgroundColor LightCyan
+    BorderColor DarkCyan
+    ArrowColor Teal
+}
+
+state "Trống - Sạch\n(Vacant_Clean)" as Vacant_Clean
+state "Có khách - Sạch\n(Occupied_Clean)" as Occupied_Clean
+state "Có khách - Bẩn\n(Occupied_Dirty)" as Occupied_Dirty
+state "Trống - Bẩn\n(Vacant_Dirty)" as Vacant_Dirty
+state "Đang bảo trì\n(Maintenance)" as Maintenance
+
+[*] --> Vacant_Clean : Khởi tạo trạng thái phòng
+Vacant_Clean --> Occupied_Clean : Làm thủ tục Check-in (UC09)
+Occupied_Clean --> Occupied_Dirty : Qua ngày hoặc khách sử dụng phòng
+Occupied_Dirty --> Occupied_Clean : Buồng phòng thực hiện dọn dẹp trong kỳ lưu trú
+
+Occupied_Clean --> Vacant_Dirty : Làm thủ tục Check-out (UC09)
+Occupied_Dirty --> Vacant_Dirty : Làm thủ tục Check-out (UC09)
+
+Vacant_Dirty --> Vacant_Clean : Buồng phòng dọn dẹp và kiểm tra xong (UC10)
+
+Vacant_Clean --> Maintenance : Phát hiện sự cố/Bảo trì định kỳ (UC10)
+Vacant_Dirty --> Maintenance : Phát hiện hư hại khi khách trả phòng (UC10)
+Maintenance --> Vacant_Clean : Bảo trì hoàn thành & Dọn dẹp sạch (UC10)
+@enduml

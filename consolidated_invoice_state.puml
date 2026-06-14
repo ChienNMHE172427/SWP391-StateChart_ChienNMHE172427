@@ -1,0 +1,18 @@
+@startuml ConsolidatedInvoiceStateChart
+title Sơ đồ trạng thái Hóa đơn Tổng hợp (Consolidated Invoice State Chart)
+skinparam state {
+    BackgroundColor HoneyDew
+    BorderColor DarkGreen
+    ArrowColor Green
+}
+
+state "Hóa đơn nháp\n(Draft)" as Draft
+state "Đã xuất hóa đơn\n(Generated)" as Generated
+state "Đã thanh toán\n(Paid)" as Paid
+
+[*] --> Draft : Tạo Folio khi khách làm thủ tục Check-in (UC09)
+Draft --> Draft : Cập nhật thêm chi phí phòng, dịch vụ F&B (UC14), hoặc Tour booking (UC16)
+Draft --> Generated : Lễ tân chuẩn bị thủ tục Check-out & Xuất hóa đơn (UC20)
+Generated --> Paid : Khách thanh toán bằng Tiền mặt/Thẻ tín dụng (UC21)
+Paid --> [*] : Hoàn thành thủ tục Check-out (Hóa đơn lưu kho)
+@enduml

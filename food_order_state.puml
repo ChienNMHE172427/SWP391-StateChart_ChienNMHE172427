@@ -1,0 +1,19 @@
+@startuml FoodOrderStateChart
+title Sơ đồ trạng thái Đơn gọi món (Food Order / KOT State Chart)
+skinparam state {
+    BackgroundColor LightPink
+    BorderColor Crimson
+    ArrowColor Maroon
+}
+
+state "Đang chờ xử lý\n(Pending)" as Pending
+state "Đang chế biến\n(Cooking)" as Cooking
+state "Đã phục vụ/Giao món\n(Delivered)" as Delivered
+state "Đã ghi nợ vào phòng\n(ChargedToRoom)" as ChargedToRoom
+
+[*] --> Pending : Khách lưu trú gọi món qua Room Service (UC11)
+Pending --> Cooking : Đầu bếp tiếp nhận đơn hàng (UC13)
+Cooking --> Delivered : Nhân viên phục vụ giao món đến phòng (UC13)
+Delivered --> ChargedToRoom : Nhân viên ghi nợ chi phí vào Folio phòng (UC14)
+ChargedToRoom --> [*] : Quyết toán hóa đơn lúc Check-out (UC21)
+@enduml
